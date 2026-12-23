@@ -1,6 +1,6 @@
 # 🎬 我的观影记录
 
-看过的电影和想看的片单。数据在 [`data/movies.json`](data/movies.json)，网页版见 [`index.html`](index.html)（开启 GitHub Pages 后可在线浏览、搜索和筛选）。每日观影计划见 [观影日历](https://yx-yan.github.io/movie-log/calendar.html)（数据在 [`data/plan.json`](data/plan.json)）。
+看过的电影和想看的片单。数据在 [`data/movies.json`](data/movies.json)，网页版见 [`index.html`](index.html)（开启 GitHub Pages 后可在线浏览、搜索和筛选）。每日观影计划见 [观影日历](https://yx-yan.github.io/movie-log/calendar.html)（数据在 [`data/plan.json`](data/plan.json)）。每周一本的读书计划见 [读书日历](https://yx-yan.github.io/movie-log/books.html)（数据在 [`data/books.json`](data/books.json)）。
 
 ## 进度
 
