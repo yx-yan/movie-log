@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>观影日历</title>
+<style>
+  :root {
+    --bg: #faf8f5; --card: #ffffff; --text: #1f1d1a; --muted: #7a746c;
+    --line: #e8e3dc; --accent: #c2410c; --accent-soft: #fde8dc;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #161513; --card: #1f1d1b; --text: #ece8e2; --muted: #9a938a;
+      --line: #2f2c29; --accent: #fb923c; --accent-soft: #3a2518;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font: 15px/1.6 -apple-system, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif;
+  }
+  a { color: inherit; }
+  main { max-width: 1040px; margin: 0 auto; padding: 48px 20px 80px; }
+  header { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; flex-wrap: wrap; }
+  h1 { font-size: 28px; margin: 0 0 4px; letter-spacing: .02em; }
+  .sub { color: var(--muted); margin: 0 0 28px; }
+  nav a { color: var(--muted); font-size: 14px; text-decoration: none; }
+  nav a:hover { color: var(--accent); }
+
+  /* 今天 */
+  .hero {
+    display: grid; grid-template-columns: 180px 1fr; gap: 28px; align-items: center;
+    background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 22px; margin-bottom: 20px;
+  }
+  .hero .cover { border-radius: 8px; }
+  .hero .label { color: var(--accent); font-size: 13px; font-weight: 600; letter-spacing: .06em; }
+  .hero h2 { font-size: 30px; margin: 4px 0 6px; line-height: 1.25; }
+  .hero .meta { color: var(--muted); margin: 0 0 14px; }
+  .hero .note { display: inline-block; background: var(--accent-soft); color: var(--accent); border-radius: 999px; padding: 2px 12px; font-size: 13px; margin-bottom: 14px; }
+  .next { display: flex; gap: 14px; margin-top: 6px; }
+  .next div { width: 64px; font-size: 12px; color: var(--muted); text-align: center; line-height: 1.35; }
+  .next .cover { border-radius: 5px; margin-bottom: 4px; }
+  .next .cover.ph span { font-size: 10px; padding: 4px; }
+
+  /* 进度 */
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 28px; }
+  .stat { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 12px 16px; }
+  .stat small { color: var(--muted); font-size: 13px; display: block; }
+  .stat b { font-size: 24px; font-variant-numeric: tabular-nums; }
+  .stat b.warn { color: var(--accent); }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 28px; }
+  .chips button {
+    font: inherit; font-size: 13px; padding: 4px 12px; border-radius: 999px; cursor: pointer;
+    background: var(--card); color: var(--text); border: 1px solid var(--line);
+  }
+  .chips button[aria-pressed=true] { background: var(--accent-soft); color: var(--accent); border-color: transparent; }
+  .chips small { color: var(--muted); margin-left: 4px; font-variant-numeric: tabular-nums; }
+
+  /* 月历 */
+  section { margin-bottom: 40px; }
+  section h3 { font-size: 18px; margin: 0 0 12px; }
+  .grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 10px; }
+  .wd { color: var(--muted); font-size: 12px; text-align: center; padding-bottom: 2px; }
+  .day { position: relative; min-width: 0; transition: opacity .2s; }
+  .day.pad { visibility: hidden; }
+  .day a { text-decoration: none; display: block; }
+  .day .t { font-size: 13px; margin-top: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .day .g { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .date {
+    position: absolute; top: 6px; left: 6px; z-index: 1; font-size: 12px; font-weight: 600;
+    background: rgba(0,0,0,.62); color: #fff; border-radius: 6px; padding: 0 7px; font-variant-numeric: tabular-nums;
+  }
+  .badge {
+    position: absolute; top: 6px; right: 6px; z-index: 1; font-size: 12px; line-height: 22px;
+    min-width: 22px; height: 22px; text-align: center; border-radius: 11px; padding: 0 5px;
+  }
+  .badge.done { background: var(--accent); color: #fff; }
+  .badge.with { background: #fff; color: #1f1d1a; }
+  .cover {
+    width: 100%; aspect-ratio: 2 / 3; object-fit: cover; display: block; border-radius: 8px;
+    background: var(--line); border: 1px solid var(--line);
+  }
+  .cover.ph { display: flex; align-items: center; justify-content: center; text-align: center; }
+  .cover.ph span { font-size: 14px; font-weight: 600; padding: 10px; color: var(--muted); line-height: 1.4; }
+  .day.done .cover { filter: saturate(.35); opacity: .7; }
+  .day.missed .cover { outline: 2px dashed var(--accent); outline-offset: 2px; }
+  .day.today .cover { outline: 3px solid var(--accent); outline-offset: 3px; }
+  .day.today .t { color: var(--accent); font-weight: 600; }
+  .day.dim { opacity: .18; }
+  .day:hover .cover { transform: translateY(-2px); transition: transform .15s; }
+
+  .legend { display: flex; gap: 18px; flex-wrap: wrap; color: var(--muted); font-size: 13px; margin: -12px 0 28px; }
+  .legend i { display: inline-block; width: 14px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+
+  .empty { color: var(--muted); text-align: center; padding: 40px 0; }
+  footer { color: var(--muted); font-size: 13px; margin-top: 40px; }
+
+  @media (max-width: 720px) {
+    main { padding-top: 32px; }
+    .hero { grid-template-columns: 110px 1fr; gap: 16px; padding: 16px; }
+    .hero h2 { font-size: 22px; }
+    .next, .nextlabel { display: none; }
+    .stats { grid-template-columns: repeat(2, 1fr); }
+    .grid { grid-template-columns: repeat(3, 1fr); }
+    .wd, .day.pad { display: none; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div>
+      <h1>📅 观影日历</h1>
+      <p class="sub" id="sub">每天一部</p>
+    </div>
+    <nav><a href="index.html">← 全部片单</a></nav>
+  </header>
+
+  <div id="today"></div>
+  <div class="stats" id="stats"></div>
+  <div class="legend">
+    <span><i style="background:var(--accent)"></i>今天</span>
+    <span>✓ 已看</span>
+    <span><i style="border:2px dashed var(--accent)"></i>已过期、还没看</span>
+    <span>👥 和别人一起看</span>
+  </div>
+  <div class="chips" id="chips"></div>
+  <div id="cal"></div>
+
+  <footer>数据来自 <a href="data/plan.json">data/plan.json</a> 和 <a href="data/movies.json">data/movies.json</a>；海报来自英文维基百科，点击海报打开对应词条。</footer>
+</main>
+
+<script>
+  const WD = ['日', '一', '二', '三', '四', '五', '六'];
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const parse = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
+  const key = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  const now = new Date();
+  const todayKey = key(now);
+  let days = [], genre = null;
+
+  function cover(e, cls = '') {
+    if (e.poster) {
+      return `<img class="cover ${cls}" src="${esc(e.poster)}" alt="${esc(e.title)} 海报" loading="lazy" referrerpolicy="no-referrer" onerror="ph(this)">`;
+    }
+    return `<div class="cover ph ${cls}"><span>${esc(e.title)}</span></div>`;
+  }
+  function ph(img) {
+    const d = document.createElement('div');
+    d.className = img.className + ' ph';
+    d.innerHTML = `<span>${esc(img.alt.replace(/ 海报$/, ''))}</span>`;
+    img.replaceWith(d);
+  }
+  const link = (e, html) => e.wiki ? `<a href="${esc(e.wiki)}" target="_blank" rel="noopener">${html}</a>` : html;
+  const label = e => `${e.d.getMonth() + 1}月${e.d.getDate()}日 周${WD[e.d.getDay()]}`;
+
+  function renderToday() {
+    const upcoming = days.filter(e => e.key >= todayKey);
+    const t = days.find(e => e.key === todayKey) || upcoming[0];
+    const el = document.getElementById('today');
+    if (!t) { el.innerHTML = '<p class="empty">计划里的电影都排完了 🎉</p>'; return; }
+    const isToday = t.key === todayKey;
+    const next = days.filter(e => e.key > t.key).slice(0, 4);
+    el.innerHTML = `<div class="hero">
+      ${link(t, cover(t))}
+      <div>
+        <div class="label">${isToday ? '今天看' : '下一部'} · ${label(t)}</div>
+        <h2>${esc(t.title)}</h2>
+        <p class="meta">${[t.year, t.genre].filter(Boolean).map(esc).join(' · ')}${t.done ? ' · ✓ 已看' : ''}</p>
+        ${t.note ? `<div class="note">👥 ${esc(t.note)}${t.rewatch ? '（重看）' : ''}</div>` : ''}
+        ${next.length ? `<div class="label nextlabel" style="color:var(--muted)">接下来</div>
+        <div class="next">${next.map(e => `<div>${link(e, cover(e))}${e.d.getMonth() + 1}/${e.d.getDate()} 周${WD[e.d.getDay()]}</div>`).join('')}</div>` : ''}
+      </div></div>`;
+  }
+
+  function renderStats() {
+    const past = days.filter(e => e.key <= todayKey);
+    const done = days.filter(e => e.done).length;
+    const behind = days.filter(e => e.key < todayKey && !e.done).length;
+    const n = days.findIndex(e => e.key === todayKey) + 1;
+    const last = days[days.length - 1];
+    document.getElementById('stats').innerHTML = [
+      ['计划第几天', n > 0 ? `${n} / ${days.length}` : (past.length ? '已结束' : '未开始')],
+      ['已看', `${done} 部`],
+      ['欠着没看', `${behind} 部`],
+      ['看完日期', `${last.d.getMonth() + 1}月${last.d.getDate()}日`],
+    ].map(([k, v]) => `<div class="stat"><small>${k}</small><b class="${k === '欠着没看' && behind ? 'warn' : ''}">${v}</b></div>`).join('');
+  }
+
+  function renderChips() {
+    const gs = [...new Set(days.map(e => e.genre))];
+    document.getElementById('chips').innerHTML =
+      `<button data-genre="" aria-pressed="${!genre}">全部类型<small>${days.length}</small></button>` +
+      gs.map(g => `<button data-genre="${esc(g)}" aria-pressed="${genre === g}">${esc(g)}<small>${days.filter(e => e.genre === g).length}</small></button>`).join('');
+  }
+
+  function renderCal() {
+    const months = [];
+    for (const e of days) {
+      const mk = e.key.slice(0, 7);
+      if (!months.length || months[months.length - 1].mk !== mk) months.push({ mk, d: e.d, items: [] });
+      months[months.length - 1].items.push(e);
+    }
+    document.getElementById('cal').innerHTML = months.map(m => {
+      const pad = (m.items[0].d.getDay() + 6) % 7; // 周一开头
+      const cells = Array.from({ length: pad }, () => '<div class="day pad"></div>').join('') + m.items.map(e => {
+        const cls = ['day',
+          e.done ? 'done' : '',
+          e.key === todayKey ? 'today' : '',
+          e.key < todayKey && !e.done ? 'missed' : '',
+          genre && e.genre !== genre ? 'dim' : ''].join(' ');
+        const tip = [label(e), e.title + (e.year ? ` (${e.year})` : ''), e.genre, e.note && `${e.note}${e.rewatch ? '（重看）' : ''}`, e.done && '已看']
+          .filter(Boolean).join('\n');
+        return `<div class="${cls}" title="${esc(tip)}">
+          <span class="date">${e.d.getDate()}</span>
+          ${e.done ? '<span class="badge done">✓</span>' : e.note ? '<span class="badge with">👥</span>' : ''}
+          ${link(e, cover(e))}
+          <div class="t">${esc(e.title)}</div><div class="g">周${WD[e.d.getDay()]} · ${esc(e.genre)}</div>
+        </div>`;
+      }).join('');
+      return `<section><h3>${m.d.getFullYear()} 年 ${m.d.getMonth() + 1} 月</h3>
+        <div class="grid">${['一', '二', '三', '四', '五', '六', '日'].map(w => `<div class="wd">周${w}</div>`).join('')}${cells}</div></section>`;
+    }).join('');
+  }
+
+  document.getElementById('chips').addEventListener('click', ev => {
+    const b = ev.target.closest('[data-genre]');
+    if (!b) return;
+    genre = b.dataset.genre || null;
+    renderChips(); renderCal();
+  });
+
+  Promise.all(['data/plan.json', 'data/movies.json', 'data/posters.json'].map(u => fetch(u).then(r => r.json())))
+    .then(([plan, movies, posters]) => {
+      const byTitle = Object.fromEntries(movies.map(m => [m.title, m]));
+      days = plan.map(p => {
+        const m = byTitle[p.title] || {};
+        return {
+          ...p, key: p.date, d: parse(p.date), year: m.year, genre: m.genre || '待确认',
+          done: p.rewatch ? !!p.done : !!m.watched, ...(posters[p.title] || {}),
+        };
+      }).sort((a, b) => a.key.localeCompare(b.key));
+      const first = days[0].d, last = days[days.length - 1].d;
+      document.getElementById('sub').textContent =
+        `每天一部 · ${first.getFullYear()}.${first.getMonth() + 1}.${first.getDate()} → ${last.getFullYear()}.${last.getMonth() + 1}.${last.getDate()} · 共 ${days.length} 天`;
+      renderToday(); renderStats(); renderChips(); renderCal();
+    })
+    .catch(() => {
+      document.getElementById('cal').innerHTML =
+        '<p class="empty">无法加载数据。本地预览请用本地服务器打开，或部署到 GitHub Pages。</p>';
+    });
+</script>
+</body>
+</html>
