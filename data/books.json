@@ -1,11 +1,1 @@
-[
-  { "week": "2026-12-28", "title": "Principles", "zh": "原则", "author": "Ray Dalio", "genre": "个人成长", "cover": "covers/principles.jpg", "note": "已经在读，这周收尾", "done": false },
-  { "week": "2027-01-04", "title": "Atomic Habits", "zh": "掌控习惯", "author": "James Clear", "genre": "个人成长", "cover": "covers/atomic-habits.jpg", "note": "先把习惯系统搭好，后面的书更容易坚持", "done": false },
-  { "week": "2027-01-11", "title": "AI Engineering", "author": "Chip Huyen", "genre": "AI / 技术", "cover": "covers/ai-engineering.jpg", "note": "最厚的一本，和 FDE 方向最相关，先读重点章节", "done": false },
-  { "week": "2027-01-18", "title": "阿狸·呓语", "author": "Hans", "genre": "轻松读物", "cover": "covers/ali.jpg", "note": "绘本，大部头之后歇一周", "done": false },
-  { "week": "2027-01-25", "title": "Vibe Coding", "author": "Addy Osmani", "genre": "AI / 技术", "cover": "covers/vibe-coding.jpg", "note": "Early Release，篇幅短，和每天写代码直接相关", "done": false },
-  { "week": "2027-02-01", "title": "Genius Makers", "zh": "深度学习革命", "author": "Cade Metz", "genre": "人物 / 历史", "cover": "covers/genius-makers.jpg", "note": "AI 圈的人物故事，接在两本技术书后面当故事读", "done": false },
-  { "week": "2027-02-08", "title": "我从零开始掌握12国语言的最强外语习得法", "author": "卡祖语言", "genre": "学习方法", "cover": "covers/12-languages.jpg", "note": "配合语言学习计划", "done": false },
-  { "week": "2027-02-15", "title": "The 90 Day Brand Plan", "author": "Dain Walker", "genre": "个人品牌", "cover": "covers/90-day-brand-plan.jpg", "note": "对应个人网站和自媒体", "done": false },
-  { "week": "2027-02-22", "title": "中国居民膳食指南（2022）", "author": "中国营养学会", "genre": "生活 / 健康", "cover": "covers/dietary-guidelines.jpg", "note": "工具书，挑平衡膳食那部分读", "done": false }
-]
+[]
