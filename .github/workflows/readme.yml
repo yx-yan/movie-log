@@ -1,0 +1,29 @@
+name: Update README
+
+on:
+  push:
+    paths:
+      - data/movies.json
+      - scripts/build.ps1
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Generate README
+        shell: pwsh
+        run: ./scripts/build.ps1
+      - name: Commit if changed
+        run: |
+          if ! git diff --quiet README.md; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898299+github-actions[bot]@users.noreply.github.com"
+            git add README.md
+            git commit -m "Update README from movies.json"
+            git push
+          fi

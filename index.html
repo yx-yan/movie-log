@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>我的观影记录</title>
+<style>
+  :root {
+    --bg: #faf8f5; --card: #ffffff; --text: #1f1d1a; --muted: #7a746c;
+    --line: #e8e3dc; --accent: #c2410c; --accent-soft: #fde8dc;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #161513; --card: #1f1d1b; --text: #ece8e2; --muted: #9a938a;
+      --line: #2f2c29; --accent: #fb923c; --accent-soft: #3a2518;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font: 15px/1.6 -apple-system, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif;
+  }
+  main { max-width: 880px; margin: 0 auto; padding: 48px 20px 80px; }
+  h1 { font-size: 28px; margin: 0 0 4px; letter-spacing: .02em; }
+  .sub { color: var(--muted); margin: 0 0 28px; }
+  .progress { display: flex; align-items: center; gap: 14px; margin-bottom: 28px; }
+  .bar { flex: 1; height: 8px; background: var(--line); border-radius: 4px; overflow: hidden; }
+  .bar > div { height: 100%; background: var(--accent); border-radius: 4px; transition: width .4s; }
+  .progress b { font-variant-numeric: tabular-nums; }
+  .controls { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
+  input[type=search] {
+    flex: 1 1 220px; padding: 9px 14px; border: 1px solid var(--line); border-radius: 8px;
+    background: var(--card); color: var(--text); font: inherit;
+  }
+  .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+  .seg button { border: 0; border-right: 1px solid var(--line); }
+  .seg button:last-child { border-right: 0; }
+  button {
+    font: inherit; padding: 8px 14px; background: var(--card); color: var(--text);
+    border: 1px solid var(--line); border-radius: 8px; cursor: pointer;
+  }
+  .seg button { border-radius: 0; }
+  button[aria-pressed=true] { background: var(--accent-soft); color: var(--accent); }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 28px; }
+  .chips button { padding: 4px 12px; border-radius: 999px; font-size: 13px; }
+  section { margin-bottom: 28px; }
+  h2 { font-size: 16px; margin: 0 0 10px; display: flex; gap: 8px; align-items: baseline; }
+  h2 small { color: var(--muted); font-weight: normal; font-size: 13px; }
+  ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 8px; }
+  li {
+    background: var(--card); border: 1px solid var(--line); border-radius: 8px;
+    padding: 9px 12px; display: flex; gap: 10px; align-items: center;
+  }
+  li .dot { width: 8px; height: 8px; border-radius: 50%; border: 1.5px solid var(--muted); flex: none; }
+  li.done .dot { background: var(--accent); border-color: var(--accent); }
+  li:not(.done) .title { color: var(--muted); }
+  li .year { margin-left: auto; color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
+  .empty { color: var(--muted); text-align: center; padding: 40px 0; }
+  footer { color: var(--muted); font-size: 13px; margin-top: 40px; }
+  footer a { color: inherit; }
+</style>
+</head>
+<body>
+<main>
+  <h1>🎬 我的观影记录</h1>
+  <p class="sub">看过的，和想看的。</p>
+
+  <div class="progress">
+    <div class="bar"><div id="bar" style="width:0"></div></div>
+    <span>已看 <b id="count">0</b> / <span id="total">0</span></span>
+  </div>
+
+  <div class="controls">
+    <input type="search" id="q" placeholder="搜索片名或年份…" aria-label="搜索">
+    <div class="seg" role="group" aria-label="状态">
+      <button data-status="all" aria-pressed="true">全部</button>
+      <button data-status="watched" aria-pressed="false">已看</button>
+      <button data-status="todo" aria-pressed="false">想看</button>
+    </div>
+  </div>
+  <div class="chips" id="chips"></div>
+
+  <div id="list"></div>
+
+  <footer>数据来自 <a href="data/movies.json">data/movies.json</a></footer>
+</main>
+
+<script>
+  const state = { q: '', status: 'all', genre: null };
+  let movies = [];
+
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+  function render() {
+    const genres = [...new Set(movies.map(m => m.genre))];
+    const q = state.q.trim().toLowerCase();
+    const shown = movies.filter(m =>
+      (state.status === 'all' || (state.status === 'watched') === m.watched) &&
+      (!state.genre || m.genre === state.genre) &&
+      (!q || m.title.toLowerCase().includes(q) || String(m.year ?? '').includes(q))
+    );
+
+    document.getElementById('chips').innerHTML =
+      `<button data-genre="" aria-pressed="${!state.genre}">全部类型</button>` +
+      genres.map(g => `<button data-genre="${esc(g)}" aria-pressed="${state.genre === g}">${esc(g)}</button>`).join('');
+
+    const html = genres.map(g => {
+      const items = shown.filter(m => m.genre === g).sort((a, b) => b.watched - a.watched);
+      if (!items.length) return '';
+      const all = movies.filter(m => m.genre === g);
+      return `<section><h2>${esc(g)} <small>${all.filter(m => m.watched).length} / ${all.length}</small></h2><ul>` +
+        items.map(m => `<li class="${m.watched ? 'done' : ''}" title="${m.watched ? '已看' : '想看'}">
+          <span class="dot"></span><span class="title">${esc(m.title)}</span>
+          ${m.year ? `<span class="year">${m.year}</span>` : ''}</li>`).join('') +
+        '</ul></section>';
+    }).join('');
+    document.getElementById('list').innerHTML = html || '<p class="empty">没有符合条件的电影</p>';
+  }
+
+  document.getElementById('q').addEventListener('input', e => { state.q = e.target.value; render(); });
+  document.querySelectorAll('[data-status]').forEach(b => b.addEventListener('click', () => {
+    state.status = b.dataset.status;
+    document.querySelectorAll('[data-status]').forEach(x => x.setAttribute('aria-pressed', x === b));
+    render();
+  }));
+  document.getElementById('chips').addEventListener('click', e => {
+    const b = e.target.closest('[data-genre]');
+    if (!b) return;
+    state.genre = b.dataset.genre || null;
+    render();
+  });
+
+  fetch('data/movies.json')
+    .then(r => r.json())
+    .then(data => {
+      movies = data;
+      const watched = movies.filter(m => m.watched).length;
+      document.getElementById('count').textContent = watched;
+      document.getElementById('total').textContent = movies.length;
+      document.getElementById('bar').style.width = (100 * watched / movies.length) + '%';
+      render();
+    })
+    .catch(() => {
+      document.getElementById('list').innerHTML =
+        '<p class="empty">无法加载数据。本地预览请用本地服务器打开，或部署到 GitHub Pages。</p>';
+    });
+</script>
+</body>
+</html>
