@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>习惯日历</title>
+<style>
+  :root {
+    --bg: #faf8f5; --card: #ffffff; --text: #1f1d1a; --muted: #7a746c;
+    --line: #e8e3dc; --accent: #c2410c; --accent-soft: #fde8dc;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #161513; --card: #1f1d1b; --text: #ece8e2; --muted: #9a938a;
+      --line: #2f2c29; --accent: #fb923c; --accent-soft: #3a2518;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font: 15px/1.6 -apple-system, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif;
+  }
+  a { color: inherit; }
+  main { max-width: 1040px; margin: 0 auto; padding: 48px 20px 80px; }
+  header { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; flex-wrap: wrap; }
+  h1 { font-size: 28px; margin: 0 0 4px; letter-spacing: .02em; }
+  .sub { color: var(--muted); margin: 0 0 28px; }
+  nav a { color: var(--muted); font-size: 14px; text-decoration: none; }
+  nav a:hover { color: var(--accent); }
+
+  /* 方块（代替海报） */
+  .tile {
+    width: 100%; aspect-ratio: 1; border-radius: 12px; display: flex; align-items: center; justify-content: center;
+    background: color-mix(in srgb, var(--c) 16%, var(--card));
+    border: 1px solid color-mix(in srgb, var(--c) 30%, var(--line));
+    font-size: 44px; line-height: 1; user-select: none;
+  }
+  .catdot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--c); margin-right: 6px; vertical-align: 1px; }
+
+  /* 本周 */
+  .hero {
+    display: grid; grid-template-columns: 160px 1fr; gap: 28px; align-items: start;
+    background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 22px; margin-bottom: 20px;
+  }
+  .hero .tile { font-size: 72px; border-radius: 14px; }
+  .label { color: var(--accent); font-size: 13px; font-weight: 600; letter-spacing: .06em; }
+  .hero h2 { font-size: 26px; margin: 4px 0 6px; line-height: 1.3; }
+  .meta { color: var(--muted); margin: 0 0 12px; font-size: 14px; }
+  .detail p { margin: 0 0 8px; }
+  .detail b { color: var(--muted); font-weight: 600; margin-right: 6px; }
+  .refs { font-size: 13px; color: var(--muted); }
+  .refs a { color: var(--muted); }
+  .warn-note { font-size: 13px; background: var(--accent-soft); color: var(--accent); border-radius: 8px; padding: 6px 10px; margin: 8px 0 0; }
+  .keep { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line); }
+  .keep .list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+  .keep .list span { font-size: 13px; border: 1px solid var(--line); border-radius: 999px; padding: 1px 10px; cursor: pointer; }
+  .keep .list span.ok { background: var(--accent-soft); border-color: transparent; }
+
+  /* 进度 */
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 28px; }
+  .stat { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 12px 16px; }
+  .stat small { color: var(--muted); font-size: 13px; display: block; }
+  .stat b { font-size: 24px; font-variant-numeric: tabular-nums; }
+  .stat b.warn { color: var(--accent); }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 28px; }
+  .chips button {
+    font: inherit; font-size: 13px; padding: 4px 12px; border-radius: 999px; cursor: pointer;
+    background: var(--card); color: var(--text); border: 1px solid var(--line);
+  }
+  .chips button[aria-pressed=true] { background: var(--accent-soft); color: var(--accent); border-color: transparent; }
+  .chips small { color: var(--muted); margin-left: 4px; font-variant-numeric: tabular-nums; }
+
+  .legend { display: flex; gap: 18px; flex-wrap: wrap; color: var(--muted); font-size: 13px; margin: -12px 0 28px; }
+  .legend i { display: inline-block; width: 14px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+
+  /* 每周一个 */
+  section { margin-bottom: 40px; }
+  section h3 { font-size: 18px; margin: 0 0 12px; }
+  .weeks { display: grid; grid-template-columns: repeat(5, 1fr); gap: 16px; }
+  .week { position: relative; min-width: 0; transition: opacity .2s; cursor: pointer; }
+  .week .t { font-size: 14px; margin-top: 8px; line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .week .g { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .date {
+    position: absolute; top: 8px; left: 8px; z-index: 1; font-size: 12px; font-weight: 600;
+    background: rgba(0,0,0,.62); color: #fff; border-radius: 6px; padding: 0 7px; font-variant-numeric: tabular-nums;
+  }
+  .badge {
+    position: absolute; top: 8px; right: 8px; z-index: 1; font-size: 12px; line-height: 22px;
+    min-width: 22px; height: 22px; text-align: center; border-radius: 11px; padding: 0 5px;
+  }
+  .badge.done { background: var(--accent); color: #fff; }
+  .badge.star { background: #fff; color: #1f1d1a; }
+  .week.done .tile { filter: saturate(.3); opacity: .65; }
+  .week.missed .tile { outline: 2px dashed var(--accent); outline-offset: 2px; }
+  .week.today .tile { outline: 3px solid var(--accent); outline-offset: 3px; }
+  .week.today .t { color: var(--accent); font-weight: 600; }
+  .week.dim { opacity: .18; }
+  .week:hover .tile { transform: translateY(-2px); transition: transform .15s; }
+
+  /* 详情 */
+  dialog {
+    border: 1px solid var(--line); border-radius: 14px; padding: 22px; max-width: 520px; width: calc(100% - 32px);
+    background: var(--card); color: var(--text);
+  }
+  dialog::backdrop { background: rgba(0,0,0,.45); }
+  dialog .top { display: grid; grid-template-columns: 84px 1fr; gap: 16px; align-items: center; margin-bottom: 12px; }
+  dialog .tile { font-size: 40px; }
+  dialog h2 { font-size: 20px; margin: 2px 0; line-height: 1.3; }
+  dialog .close { float: right; font: inherit; background: none; border: 0; color: var(--muted); font-size: 22px; cursor: pointer; line-height: 1; }
+
+  /* 整理说明 */
+  details { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px 18px; }
+  summary { cursor: pointer; font-weight: 600; }
+  details h4 { margin: 16px 0 6px; font-size: 15px; }
+  details ul { margin: 0; padding-left: 20px; }
+  details li { margin: 3px 0; }
+  details .m { color: var(--muted); font-size: 13px; }
+
+  .empty { color: var(--muted); text-align: center; padding: 40px 0; }
+  footer { color: var(--muted); font-size: 13px; margin-top: 40px; }
+
+  @media (max-width: 720px) {
+    main { padding-top: 32px; }
+    .hero { grid-template-columns: 90px 1fr; gap: 16px; padding: 16px; }
+    .hero .tile { font-size: 44px; }
+    .hero h2 { font-size: 20px; }
+    .stats { grid-template-columns: repeat(2, 1fr); }
+    .weeks { grid-template-columns: repeat(2, 1fr); }
+  }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div>
+      <h1>🌱 习惯日历</h1>
+      <p class="sub" id="sub">每周养成一个</p>
+    </div>
+    <nav><a href="calendar.html">观影日历</a> · <a href="books.html">读书日历</a></nav>
+  </header>
+
+  <div id="today"></div>
+  <div class="stats" id="stats"></div>
+  <div class="legend">
+    <span><i style="background:var(--accent)"></i>本周</span>
+    <span>✓ 已养成</span>
+    <span>⭐ 最小启动版</span>
+    <span><i style="border:2px dashed var(--accent)"></i>已过期、还没养成</span>
+    <span>点方块看做法和来源</span>
+  </div>
+  <div class="chips" id="chips"></div>
+  <div id="cal"></div>
+
+  <details>
+    <summary>整理说明：原笔记 40 条 → 32 条</summary>
+    <p class="m">原笔记：《人生回报率最高的事情》（2026-09-13，OneDrive / 05_Books / Reading note）。整理时做了下面这些改动。</p>
+    <h4>1. 合并重复的条目（8 处）</h4>
+    <ul>
+      <li>睡够 7 小时 + 睡前 1 小时远离手机：后者是前者的做法，两条引用的也是同一篇 CDC 资料（原第 3、4 条）</li>
+      <li>每天运动 30 分钟 + 运动作为情绪调节工具：是同一个动作（原第 1、37 条）</li>
+      <li>练习写作 + 压力大时写流水账：同一个习惯，两条引用的也是同一篇资料（原第 19、35 条）</li>
+      <li>每周复盘 + 定期复盘职业方向：把职业方向并进每季度的那次复盘（原第 20、22 条）</li>
+      <li>每年学一个新技能 + 学外语或专业词汇：外语本身就是一种新技能（原第 17、23 条）</li>
+      <li>不太花钱的爱好 + 学乐器或艺术：乐器和艺术本身就是爱好（原第 38、39 条）</li>
+      <li>少用高息消费债 + 保留良好信用：两条讲的都是信用卡和还款（原第 27、28 条）</li>
+      <li>目标写成具体行动 + 用最小动作处理拖延：同一个方法（执行意图）的两半，两条引用的也是同一篇资料（原第 31、32 条）</li>
+    </ul>
+    <h4>2. 统一前后矛盾的数字</h4>
+    <ul>
+      <li>阅读：正文写“20-30 分钟”，最小启动版写“30 分钟”，统一成每天 30 分钟</li>
+      <li>联系重要的人：正文写“2-3 个”，最小启动版写“2 个”，统一成 2-3 个</li>
+      <li>存钱：正文写“到账先转 10%-20%”，最小启动版写“每月先存下一笔钱”，统一成 10%-20%</li>
+    </ul>
+    <h4>3. 时间放不下</h4>
+    <ul>
+      <li>如果全部当成每天要做的事，光运动、阅读、深度工作、冥想加起来就要 2.5-3 小时。原笔记自己也说“不是打卡表”，所以改成<b>每周加一个</b>，前 5 周是最小启动版。</li>
+      <li>有先后顺序的排在前后：先建应急金（第 11 周）、学理财基础（第 26 周），再开始投资（第 30 周）。</li>
+    </ul>
+    <h4>4. 引用对不上号（保留原条目，标了 ⚠️）</h4>
+    <ul id="weaklist"></ul>
+  </details>
+
+  <footer>数据来自 <a href="data/habits.json">data/habits.json</a>；每周一开始一个新习惯，养成后把 <code>done</code> 改成 <code>true</code>。</footer>
+</main>
+
+<dialog id="dlg"></dialog>
+
+<script>
+  const CAT = {
+    '身体': '#16a34a', '关系': '#db2777', '能力': '#2563eb',
+    '财务': '#d97706', '注意力': '#7c3aed', '情绪与意义': '#0d9488',
+  };
+  const DAY = 864e5;
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const parse = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
+  const key = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  const addDays = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
+  const md = d => `${d.getMonth() + 1}/${d.getDate()}`;
+  const range = e => `${md(e.d)}–${md(e.end)}`;
+  const todayKey = key(new Date());
+  const isNow = e => e.key <= todayKey && todayKey <= e.endKey;
+  let weeks = [], cat = null;
+
+  const tile = e => `<div class="tile" style="--c:${CAT[e.cat] || '#888'}">${e.emoji}</div>`;
+  const catLabel = e => `<span class="catdot" style="--c:${CAT[e.cat] || '#888'}"></span>${esc(e.cat)}`;
+
+  function detail(e) {
+    return `<div class="detail">
+      <p><b>做法</b>${esc(e.how)}</p>
+      <p><b>为什么</b>${esc(e.why)}</p>
+      <p class="refs">来源：${e.refs.map(([n, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(n)}</a>`).join('、')}</p>
+      <p class="refs">原笔记第 ${e.from.join('、')} 条${e.from.length > 1 ? '（已合并）' : ''}</p>
+      ${e.weak ? `<p class="warn-note">⚠️ ${esc(e.weak)}</p>` : ''}
+    </div>`;
+  }
+
+  function open(id) {
+    const e = weeks.find(w => w.id === id);
+    const dlg = document.getElementById('dlg');
+    dlg.innerHTML = `<button class="close" aria-label="关闭" onclick="this.closest('dialog').close()">×</button>
+      <div class="top">${tile(e)}<div>
+        <div class="label">第 ${e.n} 周 · ${range(e)}${e.done ? ' · ✓ 已养成' : ''}</div>
+        <h2>${esc(e.title)}</h2>
+        <div class="meta" style="margin:0">${catLabel(e)}${e.starter ? ' · ⭐ 最小启动版' : ''}</div>
+      </div></div>${detail(e)}`;
+    dlg.showModal();
+  }
+
+  function renderToday() {
+    const t = weeks.find(isNow) || weeks.find(e => e.key > todayKey);
+    const el = document.getElementById('today');
+    if (!t) { el.innerHTML = '<p class="empty">32 个习惯都排完了 🎉</p>'; return; }
+    const kept = weeks.filter(e => e.key < t.key);
+    el.innerHTML = `<div class="hero">
+      ${tile(t)}
+      <div>
+        <div class="label">${isNow(t) ? '本周新习惯' : '下一个'} · 第 ${t.n} 周 · ${range(t)}</div>
+        <h2>${esc(t.title)}</h2>
+        <p class="meta">${catLabel(t)}${t.starter ? ' · ⭐ 最小启动版' : ''}${t.done ? ' · ✓ 已养成' : ''}</p>
+        ${detail(t)}
+        ${kept.length ? `<div class="keep"><div class="label" style="color:var(--muted)">继续坚持（前 ${kept.length} 周）</div>
+          <div class="list">${kept.map(e => `<span class="${e.done ? 'ok' : ''}" data-id="${e.id}">${e.emoji} ${esc(e.title)}${e.done ? ' ✓' : ''}</span>`).join('')}</div></div>` : ''}
+      </div></div>`;
+  }
+
+  function renderStats() {
+    const done = weeks.filter(e => e.done).length;
+    const behind = weeks.filter(e => e.endKey < todayKey && !e.done).length;
+    const cur = weeks.find(isNow);
+    const last = weeks[weeks.length - 1];
+    document.getElementById('stats').innerHTML = [
+      ['计划第几周', cur ? `${cur.n} / ${weeks.length}` : (last.endKey < todayKey ? '已结束' : `未开始 / ${weeks.length}`)],
+      ['已养成', `${done} 个`],
+      ['欠着没养成', `${behind} 个`, behind > 0],
+      ['全部排完', `${last.end.getFullYear()}.${last.end.getMonth() + 1}.${last.end.getDate()}`],
+    ].map(([k, v, w]) => `<div class="stat"><small>${k}</small><b class="${w ? 'warn' : ''}">${v}</b></div>`).join('');
+  }
+
+  function renderChips() {
+    const cs = Object.keys(CAT).filter(c => weeks.some(e => e.cat === c));
+    document.getElementById('chips').innerHTML =
+      `<button data-cat="" aria-pressed="${!cat}">全部<small>${weeks.length}</small></button>` +
+      cs.map(c => `<button data-cat="${esc(c)}" aria-pressed="${cat === c}"><span class="catdot" style="--c:${CAT[c]}"></span>${esc(c)}<small>${weeks.filter(e => e.cat === c).length}</small></button>`).join('');
+  }
+
+  function renderCal() {
+    const months = [];
+    for (const e of weeks) {
+      const mk = e.key.slice(0, 7);
+      if (!months.length || months[months.length - 1].mk !== mk) months.push({ mk, d: e.d, items: [] });
+      months[months.length - 1].items.push(e);
+    }
+    document.getElementById('cal').innerHTML = months.map(m => {
+      const cards = m.items.map(e => {
+        const cls = ['week', e.done ? 'done' : '', isNow(e) ? 'today' : '',
+          e.endKey < todayKey && !e.done ? 'missed' : '', cat && e.cat !== cat ? 'dim' : ''].join(' ');
+        return `<div class="${cls}" data-id="${e.id}" title="${esc(`第 ${e.n} 周 · ${range(e)}\n${e.title}\n${e.cat}`)}">
+          <span class="date">第 ${e.n} 周</span>
+          ${e.done ? '<span class="badge done">✓</span>' : e.starter ? '<span class="badge star">⭐</span>' : e.weak ? '<span class="badge star">⚠️</span>' : ''}
+          ${tile(e)}
+          <div class="t">${esc(e.title)}</div><div class="g">${esc(e.cat)} · ${range(e)}</div>
+        </div>`;
+      }).join('');
+      return `<section><h3>${m.d.getFullYear()} 年 ${m.d.getMonth() + 1} 月</h3><div class="weeks">${cards}</div></section>`;
+    }).join('');
+  }
+
+  document.addEventListener('click', ev => {
+    const c = ev.target.closest('[data-cat]');
+    if (c) { cat = c.dataset.cat || null; renderChips(); renderCal(); return; }
+    const w = ev.target.closest('[data-id]');
+    if (w) open(Number(w.dataset.id));
+  });
+  document.getElementById('dlg').addEventListener('click', ev => { if (ev.target.tagName === 'DIALOG') ev.target.close(); });
+
+  fetch('data/habits.json').then(r => r.json())
+    .then(list => {
+      weeks = list.map(h => {
+        const d = parse(h.week), end = addDays(d, 6);
+        return { ...h, key: h.week, d, end, endKey: key(end) };
+      }).sort((a, b) => a.key.localeCompare(b.key)).map((e, i) => ({ ...e, n: i + 1 }));
+      const first = weeks[0].d, last = weeks[weeks.length - 1].end;
+      document.getElementById('sub').textContent =
+        `每周养成一个 · ${first.getFullYear()}.${first.getMonth() + 1}.${first.getDate()} → ${last.getFullYear()}.${last.getMonth() + 1}.${last.getDate()} · 共 ${weeks.length} 个`;
+      document.getElementById('weaklist').innerHTML = weeks.filter(e => e.weak)
+        .map(e => `<li>${e.emoji} ${esc(e.title)}：<span class="m">${esc(e.weak)}</span></li>`).join('');
+      renderToday(); renderStats(); renderChips(); renderCal();
+    })
+    .catch(() => {
+      document.getElementById('cal').innerHTML =
+        '<p class="empty">无法加载数据。本地预览请用本地服务器打开，或部署到 GitHub Pages。</p>';
+    });
+</script>
+</body>
+</html>
