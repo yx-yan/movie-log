@@ -157,7 +157,7 @@
     if (e.cover) {
       return `<img class="cover ${cls}" src="${esc(e.cover)}" alt="${esc(e.title)} 封面" loading="lazy" onerror="ph(this)">`;
     }
-    return `<div class="cover ph ${cls}"><span>${esc(e.title)}</span></div>`;
+    return `<div class="cover ph ${cls}"><span>${esc(e.zh || e.title)}</span></div>`;
   }
   function ph(img) {
     const d = document.createElement('div');

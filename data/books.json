@@ -1,1 +1,14 @@
-[]
+[
+  { "week": "2026-12-28", "title": "Principles", "zh": "原则", "author": "Ray Dalio", "genre": "思维 / 原则", "cover": "covers/principles.jpg", "note": "指定第一本；达利欧的做事和投资原则", "done": false },
+  { "week": "2027-01-04", "title": "The Psychology of Money", "zh": "金钱心理学", "author": "Morgan Housel", "genre": "理财", "note": "短篇章节，轻松入门：人为什么会做错金钱决定", "done": false },
+  { "week": "2027-01-11", "title": "置身事内：中国政府与经济发展", "author": "兰小欢", "genre": "政治经济", "note": "从地方政府和土地财政看中国经济怎么运转", "done": false },
+  { "week": "2027-01-18", "title": "A Random Walk Down Wall Street", "zh": "漫步华尔街", "author": "Burton Malkiel", "genre": "理财", "note": "为什么普通人很难跑赢市场，指数投资的经典", "done": false },
+  { "week": "2027-01-25", "title": "The Alchemy of Money", "zh": "逃不开的经济周期", "author": "Lars Tvede", "genre": "宏观经济", "note": "经济周期从哪里来，历史上的繁荣和萧条", "done": false },
+  { "week": "2027-02-01", "title": "The Little Book of Common Sense Investing", "zh": "长赢投资", "author": "John C. Bogle", "genre": "理财", "note": "指数基金之父讲低成本长期投资，篇幅短", "done": false },
+  { "week": "2027-02-08", "title": "Why Nations Fail", "zh": "国家为什么会失败", "author": "Daron Acemoglu, James A. Robinson", "genre": "政治经济", "note": "制度决定国家贫富，作者获 2024 年诺贝尔经济学奖", "done": false },
+  { "week": "2027-02-15", "title": "Rich Dad Poor Dad", "zh": "富爸爸穷爸爸", "author": "Robert Kiyosaki", "genre": "理财", "note": "资产和负债的概念，读得快，当作歇一周", "done": false },
+  { "week": "2027-02-22", "title": "Big Debt Crises", "zh": "债务危机", "author": "Ray Dalio", "genre": "宏观经济", "note": "接着《原则》，看达利欧怎么拆解债务周期；先读第一部分的框架", "done": false },
+  { "week": "2027-03-01", "title": "The Intelligent Investor", "zh": "聪明的投资者", "author": "Benjamin Graham", "genre": "理财", "note": "价值投资的经典，巴菲特推荐；可以挑重点章节", "done": false },
+  { "week": "2027-03-08", "title": "The Road to Serfdom", "zh": "通往奴役之路", "author": "F. A. Hayek", "genre": "政治经济", "note": "计划经济和个人自由的经典论战", "done": false },
+  { "week": "2027-03-15", "title": "Principles for Dealing with the Changing World Order", "zh": "原则：应对变化中的世界秩序", "author": "Ray Dalio", "genre": "宏观经济", "note": "收尾：大国兴衰和货币周期，回到达利欧", "done": false }
+]
