@@ -247,6 +247,11 @@
         const d = parse(b.week), end = addDays(d, 6);
         return { ...b, key: b.week, d, end, endKey: key(end), genre: b.genre || '待分类' };
       }).sort((a, b) => a.key.localeCompare(b.key)).map((e, i) => ({ ...e, n: i + 1 }));
+      if (!weeks.length) {
+        document.querySelectorAll('.legend, #stats, #chips').forEach(el => el.remove());
+        document.getElementById('cal').innerHTML = '<p class="empty">书单还在整理，整理好后每周排一本 📚</p>';
+        return;
+      }
       const first = weeks[0].d, last = weeks[weeks.length - 1].end;
       document.getElementById('sub').textContent =
         `每周一本 · ${first.getFullYear()}.${first.getMonth() + 1}.${first.getDate()} → ${last.getFullYear()}.${last.getMonth() + 1}.${last.getDate()} · 共 ${weeks.length} 本`;
