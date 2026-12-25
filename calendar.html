@@ -129,7 +129,7 @@
   <div class="chips" id="chips"></div>
   <div id="cal"></div>
 
-  <footer>数据来自 <a href="data/plan.json">data/plan.json</a> 和 <a href="data/movies.json">data/movies.json</a>；海报来自英文维基百科，点击海报打开对应词条。</footer>
+  <footer>数据来自 <a href="data/plan.json">data/plan.json</a> 和 <a href="data/movies.json">data/movies.json</a>；海报来自维基百科，点击海报打开维基百科或豆瓣页面。</footer>
 </main>
 
 <script>
@@ -185,7 +185,7 @@
       ['计划第几天', n > 0 ? `${n} / ${days.length}` : (past.length ? '已结束' : '未开始')],
       ['已看', `${done} 部`],
       ['欠着没看', `${behind} 部`],
-      ['看完日期', `${last.d.getMonth() + 1}月${last.d.getDate()}日`],
+      ['看完日期', `${last.d.getFullYear()}.${last.d.getMonth() + 1}.${last.d.getDate()}`],
     ].map(([k, v]) => `<div class="stat"><small>${k}</small><b class="${k === '欠着没看' && behind ? 'warn' : ''}">${v}</b></div>`).join('');
   }
 
