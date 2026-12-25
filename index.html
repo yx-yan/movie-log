@@ -20,7 +20,7 @@
     margin: 0; background: var(--bg); color: var(--text);
     font: 15px/1.6 -apple-system, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif;
   }
-  main { max-width: 880px; margin: 0 auto; padding: 48px 20px 80px; }
+  main { max-width: 1040px; margin: 0 auto; padding: 48px 20px 80px; }
   h1 { font-size: 28px; margin: 0 0 4px; letter-spacing: .02em; }
   .sub { color: var(--muted); margin: 0 0 28px; }
   .progress { display: flex; align-items: center; gap: 14px; margin-bottom: 28px; }
@@ -46,15 +46,22 @@
   section { margin-bottom: 28px; }
   h2 { font-size: 16px; margin: 0 0 10px; display: flex; gap: 8px; align-items: baseline; }
   h2 small { color: var(--muted); font-weight: normal; font-size: 13px; }
-  ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 8px; }
-  li {
-    background: var(--card); border: 1px solid var(--line); border-radius: 8px;
-    padding: 9px 12px; display: flex; gap: 10px; align-items: center;
+  ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 16px 12px; }
+  li { position: relative; min-width: 0; }
+  li a { color: inherit; text-decoration: none; display: block; }
+  li a:hover .title { color: var(--accent); }
+  .cover {
+    width: 100%; aspect-ratio: 2 / 3; object-fit: cover; display: block; border-radius: 8px;
+    background: var(--line); border: 1px solid var(--line);
   }
-  li .dot { width: 8px; height: 8px; border-radius: 50%; border: 1.5px solid var(--muted); flex: none; }
-  li.done .dot { background: var(--accent); border-color: var(--accent); }
-  li:not(.done) .title { color: var(--muted); }
-  li .year { margin-left: auto; color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
+  .cover.ph { display: flex; align-items: center; justify-content: center; text-align: center; }
+  .cover.ph span { font-size: 14px; font-weight: 600; padding: 10px; color: var(--muted); line-height: 1.4; }
+  .badge {
+    position: absolute; top: 6px; right: 6px; z-index: 1; width: 22px; height: 22px; border-radius: 11px;
+    font-size: 12px; line-height: 22px; text-align: center; background: var(--accent); color: #fff;
+  }
+  .title { font-size: 13px; margin-top: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .year { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
   .empty { color: var(--muted); text-align: center; padding: 40px 0; }
   footer { color: var(--muted); font-size: 13px; margin-top: 40px; }
   footer a { color: inherit; }
@@ -82,14 +89,20 @@
 
   <div id="list"></div>
 
-  <footer>数据来自 <a href="data/movies.json">data/movies.json</a></footer>
+  <footer>数据来自 <a href="data/movies.json">data/movies.json</a>；海报来自维基百科，点击海报打开维基百科或豆瓣页面。</footer>
 </main>
 
 <script>
   const state = { q: '', status: 'all', genre: null };
-  let movies = [];
+  let movies = [], posters = {};
 
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+  const card = t => `<div class="cover ph"><span>${esc(t)}</span></div>`;
+  const cover = (title, src) => src
+    ? `<img class="cover" src="${esc(src)}" alt="${esc(title)} 海报" loading="lazy" referrerpolicy="no-referrer" onerror="ph(this)">`
+    : card(title);
+  function ph(img) { img.outerHTML = card(img.alt.replace(/ 海报$/, '')); }
 
   function render() {
     const genres = [...new Set(movies.map(m => m.genre))];
@@ -109,9 +122,13 @@
       if (!items.length) return '';
       const all = movies.filter(m => m.genre === g);
       return `<section><h2>${esc(g)} <small>${all.filter(m => m.watched).length} / ${all.length}</small></h2><ul>` +
-        items.map(m => `<li class="${m.watched ? 'done' : ''}" title="${m.watched ? '已看' : '想看'}">
-          <span class="dot"></span><span class="title">${esc(m.title)}</span>
-          ${m.year ? `<span class="year">${m.year}</span>` : ''}</li>`).join('') +
+        items.map(m => {
+          const p = posters[m.title] || {};
+          const body = `${cover(m.title, p.poster)}<div class="title">${esc(m.title)}</div>`;
+          return `<li title="${esc(m.title)} · ${m.watched ? '已看' : '想看'}">${m.watched ? '<span class="badge">✓</span>' : ''}
+            ${p.wiki ? `<a href="${esc(p.wiki)}" target="_blank" rel="noopener">${body}</a>` : body}
+            <div class="year">${m.year || '年份待确认'}</div></li>`;
+        }).join('') +
         '</ul></section>';
     }).join('');
     document.getElementById('list').innerHTML = html || '<p class="empty">没有符合条件的电影</p>';
@@ -130,10 +147,10 @@
     render();
   });
 
-  fetch('data/movies.json')
-    .then(r => r.json())
-    .then(data => {
-      movies = data;
+  Promise.all(['data/movies.json', 'data/posters.json'].map(u => fetch(u).then(r => r.json())))
+    .then(([m, p]) => {
+      movies = m;
+      posters = p;
       const watched = movies.filter(m => m.watched).length;
       document.getElementById('count').textContent = watched;
       document.getElementById('total').textContent = movies.length;
