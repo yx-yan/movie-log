@@ -87,7 +87,7 @@
   { "title": "楚门的世界", "year": 1998, "genre": "喜剧", "watched": false },
   { "title": "土拨鼠之日", "year": 1993, "genre": "喜剧", "watched": false },
 
-  { "title": "痴迷", "year": null, "genre": "待确认", "watched": true },
+  { "title": "痴迷", "year": 2025, "genre": "悬疑 / 犯罪 / 惊悚", "watched": true },
   { "title": "可能的爱", "year": 2026, "genre": "剧情 / 家庭 / 成长", "watched": true },
   { "title": "第十一个妈妈", "year": 2007, "genre": "剧情 / 家庭 / 成长", "watched": true },
   { "title": "送你一朵小红花", "year": 2020, "genre": "剧情 / 家庭 / 成长", "watched": true },
@@ -106,7 +106,7 @@
   { "title": "余生那些年", "year": 2022, "genre": "爱情", "watched": false },
   { "title": "恋途未卜", "year": 2020, "genre": "爱情", "watched": false },
   { "title": "链锯人：蕾塞篇", "year": 2025, "genre": "动画", "watched": false },
-  { "title": "初恋", "year": null, "genre": "待确认", "watched": false },
+  { "title": "初恋", "year": 2019, "genre": "悬疑 / 犯罪 / 惊悚", "watched": false },
   { "title": "不能说的秘密", "year": 2007, "genre": "爱情", "watched": false },
   { "title": "毕业生", "year": 1967, "genre": "爱情", "watched": false },
   { "title": "傲慢与偏见", "year": 2005, "genre": "爱情", "watched": false },
