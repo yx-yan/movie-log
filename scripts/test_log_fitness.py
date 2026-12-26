@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parent.parent
 TODAY = date(2027, 2, 10)
 
 
-def body(date='2027-01-05', parts='胸 手臂'):
+def body(date='2027-01-05', parts='上胸 二头'):
     """The issue body GitHub makes from the form."""
     return f'### 日期\n\n{date}\n\n### 练了哪里\n\n{parts}'
 
@@ -34,18 +34,21 @@ class LogFitnessTest(unittest.TestCase):
         self.assertEqual(self.path.read_bytes(), before)
 
     def test_saves_in_a_fixed_order(self):
-        self.log(body(parts='手臂、胸'))
-        self.assertEqual(self.path.read_text(encoding='utf-8'), '[\n  { "date": "2027-01-05", "parts": ["胸", "手臂"] }\n]\n')
+        self.log(body(parts='二头、上胸'))
+        self.assertEqual(self.path.read_text(encoding='utf-8'), '[\n  { "date": "2027-01-05", "parts": ["上胸", "二头"] }\n]\n')
 
     def test_separators_repeats_and_crlf(self):
-        for text in ('背 腿', '背,腿', '背，腿 背', '背+腿'):
-            self.assertEqual(self.log(body(parts=text).replace('\n', '\r\n'))['parts'], ['背', '腿'])
+        for text in ('背阔 臀部', '背阔,臀部', '背阔，臀部 背阔', '背阔+臀部'):
+            self.assertEqual(self.log(body(parts=text).replace('\n', '\r\n'))['parts'], ['背阔', '臀部'])
+
+    def test_a_group_means_all_its_parts(self):
+        self.assertEqual(self.log(body(parts='肩 前束 有氧'))['parts'], ['前束', '中束', '后束', '有氧'])
 
     def test_same_day_is_replaced_and_days_are_sorted(self):
-        for day, parts in (('2027-01-06', '腿'), ('2027-01-05', '胸'), ('2027-01-06', '有氧')):
+        for day, parts in (('2027-01-06', '小腿'), ('2027-01-05', '中胸'), ('2027-01-06', '有氧')):
             self.log(body(day, parts))
         self.assertEqual(json.loads(self.path.read_text(encoding='utf-8')),
-                         [{'date': '2027-01-05', 'parts': ['胸']}, {'date': '2027-01-06', 'parts': ['有氧']}])
+                         [{'date': '2027-01-05', 'parts': ['中胸']}, {'date': '2027-01-06', 'parts': ['有氧']}])
 
     def test_bad_input(self):
         self.refuses(body(date='2027-02-30'), '无效')
