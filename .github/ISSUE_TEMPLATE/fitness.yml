@@ -15,6 +15,6 @@ body:
     id: parts
     attributes:
       label: 练了哪里
-      description: 从胸、背、腿、肩、手臂、核心、有氧里选，用空格隔开，例如：胸 手臂
+      description: 用空格隔开，例如：上胸 三头。胸（上胸 中胸 下胸）背（斜方 背阔 中背 下背）腿（前腿 后腿 臀部 小腿）肩（前束 中束 后束）手臂（二头 三头 小臂）核心（腹肌 侧腹）有氧。写大类等于全选。
     validations:
       required: true
