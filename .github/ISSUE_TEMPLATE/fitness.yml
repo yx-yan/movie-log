@@ -1,9 +1,9 @@
 name: 健身
-description: 记今天练了哪里，提交后小组件自动更新
+description: 一句话记今天练了什么，提交后小组件自动更新
 body:
   - type: markdown
     attributes:
-      value: 这个仓库是公开的，只写练了哪里。同一天再交一次会替换之前的记录。
+      value: 这个仓库是公开的，只写练了什么。同一天再交一次会替换之前的记录。
   - type: input
     id: date
     attributes:
@@ -12,9 +12,9 @@ body:
     validations:
       required: true
   - type: input
-    id: parts
+    id: text
     attributes:
-      label: 练了哪里
-      description: 用空格隔开，例如：上胸 三头。胸（上胸 中胸 下胸）背（斜方 背阔 中背 下背）腿（前腿 后腿 臀部 小腿）肩（前束 中束 后束）手臂（二头 三头 小臂）核心（腹肌 侧腹）有氧。写大类等于全选。
+      label: 练了什么
+      description: 随便写，一句话就行，例如：胸 三头，跑步 20 分钟
     validations:
       required: true

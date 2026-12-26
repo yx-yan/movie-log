@@ -15,14 +15,10 @@ from log_english import SINGAPORE, FormError, dump
 
 DATA = Path(__file__).resolve().parent.parent / 'data' / 'fitness.json'
 FIRST = date(2026, 12, 26)
-GROUPS = {
-    '胸': ('上胸', '中胸', '下胸'), '背': ('斜方', '背阔', '中背', '下背'), '腿': ('前腿', '后腿', '臀部', '小腿'),
-    '肩': ('前束', '中束', '后束'), '手臂': ('二头', '三头', '小臂'), '核心': ('腹肌', '侧腹'), '有氧': ('有氧',),
-}
-PARTS = tuple(p for parts in GROUPS.values() for p in parts)
+LONGEST = 60
 
 # Labels in .github/ISSUE_TEMPLATE/fitness.yml and the ids of their fields
-LABELS = {'日期': 'date', '练了哪里': 'parts'}
+LABELS = {'日期': 'date', '练了什么': 'text'}
 
 
 def parse_body(body):
@@ -49,15 +45,12 @@ def make_entry(fields, today):
     if day > today:
         raise FormError(f'日期 {day} 还没到。')
 
-    words = [w for w in re.split(r'[\s,，、+/]+', fields['parts']) if w]
-    if not words:
-        raise FormError('练了哪里没有填。')
-    # A group such as 胸 stands for all its parts
-    words = [p for w in words for p in GROUPS.get(w, (w,))]
-    unknown = [w for w in words if w not in PARTS]
-    if unknown:
-        raise FormError(f'不认识“{"、".join(unknown)}”，只能从{"、".join(PARTS)}里选，也可以写{"、".join(GROUPS)}。')
-    return {'date': day.isoformat(), 'parts': [p for p in PARTS if p in words]}
+    text = fields['text']
+    if not text:
+        raise FormError('练了什么没有填。')
+    if len(text) > LONGEST:
+        raise FormError(f'写得太长了（{len(text)} 个字），最多 {LONGEST} 个字。')
+    return {'date': day.isoformat(), 'text': text}
 
 
 def log(body, today, path):
