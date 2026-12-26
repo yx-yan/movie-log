@@ -1,0 +1,20 @@
+name: 健身
+description: 记今天练了哪里，提交后小组件自动更新
+body:
+  - type: markdown
+    attributes:
+      value: 这个仓库是公开的，只写练了哪里。同一天再交一次会替换之前的记录。
+  - type: input
+    id: date
+    attributes:
+      label: 日期
+      description: 例如 2027-01-05
+    validations:
+      required: true
+  - type: input
+    id: parts
+    attributes:
+      label: 练了哪里
+      description: 从胸、背、腿、肩、手臂、核心、有氧里选，用空格隔开，例如：胸 手臂
+    validations:
+      required: true
