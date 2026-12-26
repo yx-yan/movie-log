@@ -1,0 +1,32 @@
+name: 用英语
+description: 记一条今晚的英语练习，提交后页面自动更新
+body:
+  - type: markdown
+    attributes:
+      value: 这个仓库是公开的，别写公司名、面试结果和别人的名字；不想让人看到的视频就不贴链接。
+  - type: input
+    id: date
+    attributes:
+      label: 日期
+      description: 例如 2027-01-05
+    validations:
+      required: true
+  - type: input
+    id: topic
+    attributes:
+      label: 题目
+    validations:
+      required: true
+  - type: input
+    id: line
+    attributes:
+      label: 一句英文总结
+  - type: input
+    id: min
+    attributes:
+      label: 时长（分钟）
+      value: "3"
+  - type: input
+    id: yt
+    attributes:
+      label: YouTube 链接
