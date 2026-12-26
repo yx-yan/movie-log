@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>用英语</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🗣️</text></svg>">
+<style>
+  :root {
+    --bg: #faf8f5; --card: #ffffff; --text: #1f1d1a; --muted: #7a746c;
+    --line: #e8e3dc; --accent: #c2410c; --accent-soft: #fde8dc;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #161513; --card: #1f1d1b; --text: #ece8e2; --muted: #9a938a;
+      --line: #2f2c29; --accent: #fb923c; --accent-soft: #3a2518;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font: 15px/1.6 -apple-system, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif;
+  }
+  a { color: inherit; }
+  main { max-width: 1040px; margin: 0 auto; padding: 48px 20px 80px; }
+  header { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; flex-wrap: wrap; }
+  h1 { font-size: 28px; margin: 0 0 4px; letter-spacing: .02em; }
+  .sub { color: var(--muted); margin: 0 0 28px; }
+  nav a { color: var(--muted); font-size: 14px; text-decoration: none; }
+  nav a:hover { color: var(--accent); }
+
+  /* 类型方块，有视频时封面盖在上面 */
+  .tile {
+    position: relative; overflow: hidden; width: 100%; aspect-ratio: 1; border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    background: color-mix(in srgb, var(--c) 16%, var(--card));
+    border: 1px solid color-mix(in srgb, var(--c) 30%, var(--line));
+    font-size: 40px; line-height: 1; user-select: none;
+  }
+  .tile img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .play {
+    position: absolute; right: 6px; bottom: 6px; width: 26px; height: 26px; border-radius: 50%;
+    background: rgba(0,0,0,.62); color: #fff; font-size: 12px; line-height: 26px; text-align: center;
+  }
+
+  /* 今晚 */
+  .hero {
+    display: grid; grid-template-columns: 160px 1fr; gap: 28px; align-items: start;
+    background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 22px; margin-bottom: 20px;
+  }
+  .hero .tile { font-size: 72px; border-radius: 14px; }
+  .label { color: var(--accent); font-size: 13px; font-weight: 600; letter-spacing: .06em; }
+  h2, .said, .same { overflow-wrap: anywhere; }
+  .hero h2 { font-size: 26px; margin: 4px 0 6px; line-height: 1.3; }
+  .meta { color: var(--muted); font-size: 14px; }
+  .said, .ask { margin: 0 0 14px; }
+  .btn {
+    display: inline-block; padding: 10px 28px; border-radius: 10px; font-weight: 600; text-decoration: none;
+    background: var(--accent); color: var(--bg);
+  }
+  .btn.quiet { background: var(--accent-soft); color: var(--accent); }
+
+  /* 进度 */
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 28px; }
+  .stat { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 12px 16px; }
+  .stat small { color: var(--muted); font-size: 13px; display: block; }
+  .stat b { font-size: 24px; font-variant-numeric: tabular-nums; }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 28px; }
+  .chips button, .copy {
+    font: inherit; font-size: 13px; padding: 4px 12px; border-radius: 999px; cursor: pointer;
+    background: var(--card); color: var(--text); border: 1px solid var(--line);
+  }
+  .chips button[aria-pressed=true] { background: var(--accent-soft); color: var(--accent); border-color: transparent; }
+  .chips small { color: var(--muted); margin-left: 4px; font-variant-numeric: tabular-nums; }
+
+  /* 月历 */
+  section, .next { margin-bottom: 40px; }
+  section h3 { font-size: 18px; margin: 0 0 12px; }
+  .grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 10px; align-items: start; }
+  .wd { color: var(--muted); font-size: 12px; text-align: center; padding-bottom: 2px; }
+  .day {
+    position: relative; padding: 0; border: 0; background: none; color: inherit; font: inherit;
+    text-align: left; cursor: pointer; transition: opacity .2s;
+  }
+  .day .t {
+    font-size: 13px; margin-top: 6px; line-height: 1.35;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  }
+  .date, .badge {
+    position: absolute; top: 6px; z-index: 1; font-size: 12px; font-weight: 600; line-height: 20px;
+    border-radius: 6px; padding: 0 7px; font-variant-numeric: tabular-nums;
+  }
+  .date { left: 6px; background: rgba(0,0,0,.62); color: #fff; }
+  .badge { right: 6px; background: var(--accent); color: var(--bg); }
+  .day.done .tile { background: color-mix(in srgb, var(--c) 45%, var(--card)); border-color: var(--c); }
+  .day.missed { opacity: .35; }
+  .day.today .tile { outline: 3px solid var(--accent); outline-offset: 3px; }
+  .day.today .t { color: var(--accent); font-weight: 600; }
+  .day.dim { opacity: .18; }
+  .day:hover .tile { transform: translateY(-2px); transition: transform .15s; }
+
+  /* 详情 */
+  dialog {
+    border: 1px solid var(--line); border-radius: 14px; padding: 22px; max-width: 520px; width: calc(100% - 32px);
+    background: var(--card); color: var(--text);
+  }
+  dialog::backdrop { background: rgba(0,0,0,.45); }
+  dialog .top { display: grid; grid-template-columns: 84px 1fr; gap: 16px; align-items: center; margin-bottom: 14px; }
+  dialog h2 { font-size: 20px; margin: 2px 0; line-height: 1.3; }
+  dialog .close { float: right; font: inherit; background: none; border: 0; color: var(--muted); font-size: 22px; cursor: pointer; line-height: 1; }
+  dialog iframe { display: block; width: 100%; aspect-ratio: 16 / 9; border: 0; border-radius: 10px; background: #000; }
+  .watch { margin: 8px 0 16px; font-size: 13px; color: var(--muted); }
+  .same { border-top: 1px solid var(--line); padding-top: 12px; margin-bottom: 16px; }
+  .same button {
+    display: block; width: 100%; font: inherit; font-size: 14px; text-align: left; padding: 6px 0; cursor: pointer;
+    background: none; color: var(--accent); border: 0;
+  }
+  .same small { display: block; color: var(--muted); font-size: 13px; }
+
+  details { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px 18px; }
+  summary { cursor: pointer; font-weight: 600; }
+  details ul { margin: 12px 0 0; padding-left: 20px; }
+  details li { margin: 3px 0; }
+  pre {
+    margin: 8px 0; padding: 12px 14px; border-radius: 8px; background: var(--bg); border: 1px solid var(--line);
+    font: 13px/1.6 ui-monospace, Menlo, Consolas, monospace; white-space: pre-wrap;
+  }
+  .next { background: none; border: 0; padding: 0; }
+  .next summary { font-size: 18px; margin-bottom: 12px; }
+
+  .empty { color: var(--muted); text-align: center; padding: 40px 0; }
+  footer { color: var(--muted); font-size: 13px; margin-top: 40px; }
+
+  @media (max-width: 720px) {
+    main { padding-top: 32px; }
+    .sub { margin: 0; }
+    nav { margin-bottom: 20px; }
+    .hero { grid-template-columns: 90px 1fr; gap: 16px; padding: 16px; }
+    .hero .tile { font-size: 44px; }
+    .hero h2 { font-size: 20px; }
+    .stats { grid-template-columns: repeat(2, 1fr); }
+    /* 一屏看完一个月：日期和编号放到方块上面，题目不显示 */
+    .grid { gap: 6px 4px; }
+    .day { padding-top: 16px; }
+    .day .t { display: none; }
+    .day .tile { font-size: 20px; border-radius: 8px; }
+    .date, .badge { top: 0; padding: 0; font-size: 10px; line-height: 15px; background: none; }
+    .date { left: 1px; color: var(--muted); }
+    .badge { right: 1px; color: var(--accent); }
+    .day.today .tile { outline-width: 2px; outline-offset: 1px; }
+    .day .play { right: 2px; bottom: 2px; width: 16px; height: 16px; font-size: 8px; line-height: 16px; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div>
+      <h1>🗣️ 用英语</h1>
+      <p class="sub" id="sub">每晚 3 分钟</p>
+    </div>
+    <nav><a href="calendar.html">观影日历 →</a> · <a href="books.html">读书日历 →</a> · <a href="habits.html">习惯日历 →</a></nav>
+  </header>
+
+  <div id="today"></div>
+  <div class="stats" id="stats"></div>
+  <div class="chips" id="chips"></div>
+  <div id="cal"></div>
+
+  <details>
+    <summary>规则</summary>
+    <ul>
+      <li>写完日记就录，录完再放下手机。目标 3 分钟，最少 30 秒，录了就算完成。</li>
+      <li>断了不补、不清零，第二天录 30 秒接上。</li>
+      <li>1 月只录音。2 月起每周日把最好的一条重录成视频，传 YouTube，先选「不公开列出」，满意的再公开。</li>
+      <li>3 月起，录完让 AI 用英语追问两个问题，直接开口答。</li>
+      <li>每月最后一天讲同一题，和之前的对比。</li>
+      <li>每周日挑一条录音给 AI 复盘，只改一个问题。用下面这段提示词：</li>
+    </ul>
+    <pre id="prompt" lang="en">Listen to this recording of me speaking English.
+My goal is to sound clear and natural at work.
+1. Name my single most important problem.
+2. Give me 3 more natural expressions I could have used.
+3. Tell me one thing to practice next week.
+If you only have a transcript, say so and skip pronunciation and fluency.</pre>
+    <button class="copy" id="copy">复制</button>
+  </details>
+
+  <footer>数据来自 <a href="data/english.json">data/english.json</a> 和 <a href="data/english-plan.json">data/english-plan.json</a>。</footer>
+</main>
+
+<dialog id="dlg"></dialog>
+
+<script>
+  const EXPLAIN = 'What is it? · How does it work? · What do I think about it? · How can I apply it?';
+  const KIND = {
+    '技术': { icon: '🧠', color: '#2563eb', ask: EXPLAIN },
+    '论文': { icon: '⚡', color: '#d97706', ask: EXPLAIN },
+    '观点': { icon: '💬', color: '#0d9488', ask: 'What happened? · Why does it matter? · What do I think? · What would change my mind?' },
+    '职业': { icon: '🎤', color: '#db2777', ask: 'What was the situation? · What did I do? · What happened? · What did I learn?' },
+    '客户': { icon: '🤝', color: '#7c3aed', ask: 'What is the real problem? · What would I ask first? · What would I try? · How would we know it worked?' },
+    '生活': { icon: '🌏', color: '#16a34a', ask: 'What happened? · Why did it matter? · What do I think now?' },
+    '重讲': { icon: '🔁', color: '#64748b', ask: 'What was unclear last time? · What is the one thing to fix? · Say it again, shorter.' },
+    '对比': { icon: '📍', color: '#dc2626', ask: 'Who am I? · What am I working on? · What do I want to achieve?' },
+  };
+  const WD = ['日', '一', '二', '三', '四', '五', '六'];
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const parse = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
+  const key = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  const addDays = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
+  const label = k => { const d = parse(k); return `${d.getMonth() + 1}月${d.getDate()}日 周${WD[d.getDay()]}`; };
+  const minutes = n => `${Math.round(n * 10) / 10} 分钟`;
+  const no = r => r.n ? `E${r.n}` : '试跑';
+  const dlg = document.getElementById('dlg');
+  // cur 是今天，超出计划时取最近的一天；days 是月历上的每一天，从试跑到下个月底
+  let plan, log, days, todayKey, cur, kind = null;
+
+  // 凌晨 4 点前算前一天；?today=2027-01-05 用来预览
+  function today() {
+    const q = new URLSearchParams(location.search).get('today');
+    return /^\d{4}-\d{2}-\d{2}$/.test(q) && key(parse(q)) === q ? q : key(new Date(Date.now() - 4 * 36e5));
+  }
+
+  // 先看单独排的题目，再看是不是月末，最后按星期
+  function pick(k) {
+    const d = parse(k);
+    return plan.days[k] || (addDays(d, 1).getDate() === 1 ? plan.monthEnd : plan.weekly[d.getDay()]);
+  }
+
+  function entry(k) {
+    const p = pick(k), rec = log.find(r => r.date === k);
+    return { key: k, rec, kind: p.kind, topic: (rec || p).topic, ...(KIND[p.kind] || { icon: '🗣️', color: '#888', ask: '' }) };
+  }
+
+  // 封面不存在时 YouTube 不报错，而是给一张 120 像素宽的灰图
+  const cover = r => r && r.yt ? `<img src="https://i.ytimg.com/vi/${esc(r.yt)}/mqdefault.jpg" alt="" loading="lazy" referrerpolicy="no-referrer"
+    onload="if (this.naturalWidth <= 120) this.remove()" onerror="this.remove()"><span class="play">▶&#xFE0E;</span>` : '';
+  const tile = (e, extra = '') => `<span class="tile" style="--c:${e.color}">${e.icon}${extra}</span>`;
+
+  // 录过的显示总结，没录的显示提示问题
+  const words = e => !e.rec ? `<p class="ask meta" lang="en">${e.ask}</p>`
+    : e.rec.line ? `<p class="said" lang="en">${esc(e.rec.line)}</p>` : '';
+
+  // 旧内容全部带上，改一处不会丢掉别的
+  function form(e, text, cls = '') {
+    const r = e.rec || {}, q = { template: 'english.yml', title: `English ${e.key}`, date: e.key, topic: e.topic, min: r.min || '3' };
+    if (r.line) q.line = r.line;
+    if (r.yt) q.yt = `https://youtu.be/${r.yt}`;
+    const url = 'https://github.com/yx-yan/movie-log/issues/new?' + new URLSearchParams(q);
+    return `<a class="btn ${cls}" href="${esc(url)}" target="_blank" rel="noopener">${text}</a>`;
+  }
+
+  function show(k) {
+    const e = entry(k), r = e.rec;
+    const same = e.kind === '对比' ? log.filter(o => o.date !== k && pick(o.date).kind === '对比') : [];
+    dlg.innerHTML = `<button class="close" aria-label="关闭" onclick="this.closest('dialog').close()">×</button>
+      <div class="top">${tile(e)}<div>
+        <div class="label">${r ? `${no(r)} · ` : ''}${label(k)}</div>
+        <h2 lang="en">${esc(e.topic)}</h2>
+        <div class="meta">${esc(e.kind)}${r ? ` · ${minutes(r.min)}` : ''}</div>
+      </div></div>
+      ${words(e)}
+      ${r && r.yt ? `<iframe src="https://www.youtube-nocookie.com/embed/${esc(r.yt)}" title="YouTube 视频"
+        referrerpolicy="strict-origin-when-cross-origin" allow="encrypted-media; picture-in-picture" allowfullscreen></iframe>
+        <p class="watch"><a href="https://youtu.be/${esc(r.yt)}" target="_blank" rel="noopener">在 YouTube 打开</a></p>` : ''}
+      ${same.length ? `<div class="same"><div class="meta">其他几次讲同一题</div>${same.map(o => `<button data-day="${esc(o.date)}">
+        ${no(o)} · ${label(o.date)}${o.yt ? ' · ▶&#xFE0E;' : ''}${o.line ? `<small lang="en">${esc(o.line)}</small>` : ''}</button>`).join('')}</div>` : ''}
+      ${r ? form(e, '修改这天') : k <= todayKey ? form(e, '记这天') : ''}`;
+    if (!dlg.open) dlg.showModal();
+    dlg.scrollTop = 0;
+  }
+
+  function renderToday() {
+    const el = document.getElementById('today');
+    if (cur !== todayKey) { el.innerHTML = `<p class="empty">${cur < todayKey ? '这一年讲完了 🎉' : '还没开始'}</p>`; return; }
+    const e = entry(cur), r = e.rec;
+    el.innerHTML = `<div class="hero">
+      ${tile(e)}
+      <div>
+        <div class="label">${r ? `今晚已录 · ${no(r)}` : `今晚讲 · ${label(cur)}`}</div>
+        <h2 lang="en">${esc(e.topic)}</h2>
+        ${words(e)}
+        ${r ? form(e, '修改', 'quiet') : form(e, '记今天')}
+      </div></div>`;
+  }
+
+  function renderStats() {
+    const d = parse(cur), trial = cur < plan.start, count = f => log.filter(f).length;
+    const month = count(r => r.date.slice(0, 7) === cur.slice(0, 7));
+    const goal = Math.round(new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate() * .8);
+    document.getElementById('stats').innerHTML = [
+      ['已录', trial ? `试跑 ${count(r => !r.n)} 次` : `E${count(r => r.n)}`],
+      ['本月', trial ? `${month} 次` : `${month} / ${goal}`],
+      ['视频', `${count(r => r.yt)} 条`],
+      ['累计', minutes(log.reduce((sum, r) => sum + Number(r.min), 0))],
+    ].map(([k, v]) => `<div class="stat"><small>${k}</small><b>${v}</b></div>`).join('');
+  }
+
+  function renderCal() {
+    const cell = e => {
+      const cls = ['day', e.rec ? 'done' : e.key < todayKey ? 'missed' : '', e.key === todayKey ? 'today' : ''].join(' ');
+      const tip = [label(e.key), e.rec && no(e.rec), e.kind, e.topic].filter(Boolean).join(' · ');
+      return `<button class="${cls}" data-day="${e.key}" data-kind="${esc(e.kind)}" title="${esc(tip)}" aria-label="${esc(tip)}">
+        <span class="date">${parse(e.key).getDate()}</span>${e.rec ? `<span class="badge">${no(e.rec)}</span>` : ''}
+        ${tile(e, cover(e.rec))}
+        <span class="t" lang="en">${esc(e.topic)}</span>
+      </button>`;
+    };
+    const months = [];
+    for (const e of days) {
+      const mk = e.key.slice(0, 7);
+      if (!months.length || months[months.length - 1].mk !== mk) months.push({ mk, d: parse(e.key), items: [] });
+      months[months.length - 1].items.push(e);
+    }
+    const name = m => `${m.d.getFullYear()} 年 ${m.d.getMonth() + 1} 月`;
+    const grid = m => `<div class="grid">${['一', '二', '三', '四', '五', '六', '日'].map(w => `<div class="wd">周${w}</div>`).join('')}
+      ${'<div></div>'.repeat((m.d.getDay() + 6) % 7)}${m.items.map(cell).join('')}</div>`;
+    const next = months.find(m => m.mk > cur.slice(0, 7));
+    document.getElementById('cal').innerHTML = months.filter(m => m !== next).reverse().map((m, i) =>
+      `<section><h3>${name(m)}</h3>${grid(m)}</section>` +
+      (i === 0 && next ? `<details class="next"><summary>${name(next)}的题目</summary>${grid(next)}</details>` : '')).join('');
+  }
+
+  function renderChips() {
+    const count = k => days.filter(e => e.kind === k).length;
+    document.getElementById('chips').innerHTML =
+      `<button data-kind="" aria-pressed="${!kind}">全部<small>${days.length}</small></button>` +
+      Object.keys(KIND).filter(k => count(k)).map(k =>
+        `<button data-kind="${k}" aria-pressed="${kind === k}">${KIND[k].icon} ${k}<small>${count(k)}</small></button>`).join('');
+    // 只变淡、不重画，展开的下个月不会合上
+    document.querySelectorAll('.day').forEach(el => el.classList.toggle('dim', !!kind && el.dataset.kind !== kind));
+  }
+
+  function load() {
+    return Promise.all(['data/english-plan.json', 'data/english.json'].map(u => fetch(u, { cache: 'no-cache' }).then(r => r.json())))
+      .then(([p, list]) => {
+        let n = 0;
+        plan = p;
+        log = list.sort((a, b) => a.date.localeCompare(b.date)).map(r => ({ ...r, n: r.date >= plan.start ? ++n : 0 }));
+        todayKey = today();
+        cur = todayKey < plan.trial ? plan.trial : todayKey > plan.end ? plan.end : todayKey;
+        const c = parse(cur), last = key(new Date(c.getFullYear(), c.getMonth() + 2, 0));
+        days = [];
+        for (let d = parse(plan.trial); key(d) <= last && key(d) <= plan.end; d = addDays(d, 1)) days.push(entry(key(d)));
+        const ymd = k => k.split('-').map(Number).join('.');
+        document.getElementById('sub').textContent = `每晚 3 分钟 · ${ymd(plan.start)} → ${ymd(plan.end)}`;
+        renderToday(); renderStats(); renderCal(); renderChips();
+      });
+  }
+
+  document.getElementById('chips').addEventListener('click', ev => {
+    const b = ev.target.closest('[data-kind]');
+    if (b) { kind = b.dataset.kind || null; renderChips(); }
+  });
+  document.addEventListener('click', ev => {
+    const b = ev.target.closest('[data-day]');
+    if (b) show(b.dataset.day);
+  });
+  dlg.addEventListener('click', ev => { if (ev.target === dlg) dlg.close(); });
+  dlg.addEventListener('close', () => { dlg.innerHTML = ''; }); // 清空，视频才会停
+  document.getElementById('copy').addEventListener('click', async ev => {
+    const b = ev.target, text = document.getElementById('prompt');
+    try { await navigator.clipboard.writeText(text.textContent); b.textContent = '已复制'; }
+    catch { getSelection().selectAllChildren(text); b.textContent = '已选中，请手动复制'; }
+    setTimeout(() => { b.textContent = '复制'; }, 2000);
+  });
+
+  load().catch(() => {
+    document.getElementById('cal').innerHTML =
+      '<p class="empty">无法加载数据。本地预览请用本地服务器打开，或部署到 GitHub Pages。</p>';
+  });
+  // 交完表单切回来，或者隔天再打开，都重新读一次
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) load().catch(() => {}); });
+</script>
+</body>
+</html>
