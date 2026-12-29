@@ -62,6 +62,7 @@
   }
   .title { font-size: 13px; margin-top: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .year { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .rating { color: var(--accent); font-weight: 600; }
   .empty { color: var(--muted); text-align: center; padding: 40px 0; }
   footer { color: var(--muted); font-size: 13px; margin-top: 40px; }
   footer a { color: inherit; }
@@ -125,9 +126,9 @@
         items.map(m => {
           const p = posters[m.title] || {};
           const body = `${cover(m.title, p.poster)}<div class="title">${esc(m.title)}</div>`;
-          return `<li title="${esc(m.title)} · ${m.watched ? '已看' : '想看'}">${m.watched ? '<span class="badge">✓</span>' : ''}
+          return `<li title="${esc(m.title)} · ${m.watched ? '已看' : '想看'}${m.rating ? ` · 我的评分 ${esc(m.rating)}/10` : ''}">${m.watched ? '<span class="badge">✓</span>' : ''}
             ${p.wiki ? `<a href="${esc(p.wiki)}" target="_blank" rel="noopener">${body}</a>` : body}
-            <div class="year">${m.year || '年份待确认'}</div></li>`;
+            <div class="year">${m.year || '年份待确认'}${m.rating ? ` · <span class="rating">★ ${esc(m.rating)}</span>` : ''}</div></li>`;
         }).join('') +
         '</ul></section>';
     }).join('');
