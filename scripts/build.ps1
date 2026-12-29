@@ -11,7 +11,8 @@ $movies = @($json | ConvertFrom-Json | ForEach-Object { $_ })
 function Format-Movie($m) {
     $box = if ($m.watched) { 'x' } else { ' ' }
     $year = if ($m.year) { " ($($m.year))" } else { '' }
-    "- [$box] $($m.title)$year"
+    $rating = if ($m.rating) { " ★ $($m.rating)" } else { '' }
+    "- [$box] $($m.title)$year$rating"
 }
 
 $total = $movies.Count
@@ -58,7 +59,7 @@ foreach ($g in $genres) {
 $lines.Add('')
 $lines.Add('## 如何更新')
 $lines.Add('')
-$lines.Add('1. 编辑 `data/movies.json`：新增一条，或把看完的电影改成 `"watched": true`。')
+$lines.Add('1. 编辑 `data/movies.json`：新增一条，或把看完的电影改成 `"watched": true`，再加上自己的评分，例如 `"rating": 8.5`（1 到 10 分，可以打半分）。')
 $lines.Add('2. 提交并推送。GitHub Actions 会自动重新生成这个 README（本地也可以运行 `scripts/build.ps1`）。')
 $lines.Add('')
 $lines.Add('<!-- 本文件由 scripts/build.ps1 自动生成，请勿手动编辑 -->')

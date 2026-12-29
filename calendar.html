@@ -94,6 +94,7 @@
   .legend { display: flex; gap: 18px; flex-wrap: wrap; color: var(--muted); font-size: 13px; margin: -12px 0 28px; }
   .legend i { display: inline-block; width: 14px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
 
+  .rating { color: var(--accent); font-weight: 600; }
   .empty { color: var(--muted); text-align: center; padding: 40px 0; }
   footer { color: var(--muted); font-size: 13px; margin-top: 40px; }
 
@@ -168,7 +169,7 @@
       <div>
         <div class="label">${isToday ? '今天看' : '下一部'} · ${label(t)}</div>
         <h2>${esc(t.title)}</h2>
-        <p class="meta">${[t.year, t.genre].filter(Boolean).map(esc).join(' · ')}${t.done ? ' · ✓ 已看' : ''}</p>
+        <p class="meta">${[t.year, t.genre].filter(Boolean).map(esc).join(' · ')}${t.done ? ' · ✓ 已看' : ''}${t.done && t.rating ? ` · <span class="rating">★ ${esc(t.rating)}</span>` : ''}</p>
         ${t.note ? `<div class="note">👥 ${esc(t.note)}${t.rewatch ? '（重看）' : ''}</div>` : ''}
         ${next.length ? `<div class="label nextlabel" style="color:var(--muted)">接下来</div>
         <div class="next">${next.map(e => `<div>${link(e, cover(e))}${e.d.getMonth() + 1}/${e.d.getDate()} 周${WD[e.d.getDay()]}</div>`).join('')}</div>` : ''}
@@ -211,13 +212,13 @@
           e.key === todayKey ? 'today' : '',
           e.key < todayKey && !e.done ? 'missed' : '',
           genre && e.genre !== genre ? 'dim' : ''].join(' ');
-        const tip = [label(e), e.title + (e.year ? ` (${e.year})` : ''), e.genre, e.note && `${e.note}${e.rewatch ? '（重看）' : ''}`, e.done && '已看']
+        const tip = [label(e), e.title + (e.year ? ` (${e.year})` : ''), e.genre, e.note && `${e.note}${e.rewatch ? '（重看）' : ''}`, e.done && '已看', e.done && e.rating && `我的评分 ${e.rating}/10`]
           .filter(Boolean).join('\n');
         return `<div class="${cls}" title="${esc(tip)}">
           <span class="date">${e.d.getDate()}</span>
           ${e.done ? '<span class="badge done">✓</span>' : e.note ? '<span class="badge with">👥</span>' : ''}
           ${link(e, cover(e))}
-          <div class="t">${esc(e.title)}</div><div class="g">周${WD[e.d.getDay()]} · ${esc(e.genre)}</div>
+          <div class="t">${esc(e.title)}</div><div class="g">${e.done && e.rating ? `<span class="rating">★ ${esc(e.rating)}</span> · ` : ''}周${WD[e.d.getDay()]} · ${esc(e.genre)}</div>
         </div>`;
       }).join('');
       return `<section><h3>${m.d.getFullYear()} 年 ${m.d.getMonth() + 1} 月</h3>
@@ -238,7 +239,7 @@
       days = plan.map(p => {
         const m = byTitle[p.title] || {};
         return {
-          ...p, key: p.date, d: parse(p.date), year: m.year, genre: m.genre || '待确认',
+          ...p, key: p.date, d: parse(p.date), year: m.year, rating: m.rating, genre: m.genre || '待确认',
           done: p.rewatch ? !!p.done : !!m.watched, ...(posters[p.title] || {}),
         };
       }).sort((a, b) => a.key.localeCompare(b.key));
