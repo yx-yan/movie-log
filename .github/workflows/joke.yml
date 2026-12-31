@@ -1,0 +1,72 @@
+name: Log joke
+
+on:
+  issues:
+    types: [opened, edited]
+
+permissions:
+  contents: write
+  issues: write
+  pages: write
+
+# Without "queue: max" only one run can wait, and the next issue would cancel it
+concurrency:
+  group: log-joke
+  queue: max
+
+jobs:
+  log:
+    # The repository is public and anyone can open an issue, so only take my own
+    if: github.event.issue.user.login == github.repository_owner && startsWith(github.event.issue.title, 'Joke')
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      ISSUE: ${{ github.event.issue.number }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # By default this is main as it was when the issue was opened, without the entries queued before it
+          ref: main
+      - name: Update data/jokes.json
+        env:
+          # Only ever pass the body as a variable: pasted into a script, its text could run as a command
+          ISSUE_BODY: ${{ github.event.issue.body }}
+        run: |
+          python3 scripts/log_joke.py 2> "$RUNNER_TEMP/reason.txt"
+      - name: Commit if changed
+        run: |
+          if ! git diff --quiet data/jokes.json; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898299+github-actions[bot]@users.noreply.github.com"
+            git add data/jokes.json
+            git commit -m "Add joke from issue $ISSUE"
+            for attempt in 1 2 3; do
+              git pull --rebase && git push && exit 0
+              git rebase --abort 2> /dev/null || true
+              sleep 5
+            done
+            exit 1
+          fi
+      - name: Publish the page
+        run: |
+          # GitHub's docs say a push made with GITHUB_TOKEN starts no Pages build, but here it has (97e4888).
+          # Two builds at once cancel each other and can hold the page up for minutes, so ask only if none started.
+          sleep 10
+          built=$(gh api "repos/$GH_REPO/pages/builds/latest" --jq 'select(.status != "errored").commit' || true)
+          if [ "$built" != "$(git rev-parse HEAD)" ]; then
+            gh api -X POST "repos/$GH_REPO/pages/builds"
+          fi
+      - name: Close the issue
+        run: gh issue close "$ISSUE"
+      - name: Say what went wrong
+        if: failure()
+        env:
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          if [ -s "$RUNNER_TEMP/reason.txt" ]; then
+            why="没有记上：$(cat "$RUNNER_TEMP/reason.txt")"
+          else
+            why="自动更新出错了，日志在 $RUN_URL"
+          fi
+          printf '%s\n\n%s\n' "$why" "改好这个 issue 再保存，会自动重试。" | gh issue comment "$ISSUE" --body-file -

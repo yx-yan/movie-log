@@ -1,0 +1,22 @@
+name: 收段子
+description: 收一条让你笑过的段子，提交后页面自动更新
+title: Joke
+body:
+  - type: markdown
+    attributes:
+      value: 这个仓库是公开的，别写朋友的私房梗和别人的名字；标题不用改。
+  - type: textarea
+    id: text
+    attributes:
+      label: 段子
+    validations:
+      required: true
+  - type: input
+    id: from
+    attributes:
+      label: 出处
+  - type: input
+    id: tag
+    attributes:
+      label: 标签
+      description: 例如 求职、程序员、生活
