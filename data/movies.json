@@ -14,7 +14,7 @@
   { "title": "被嫌弃的松子的一生", "year": 2006, "genre": "剧情 / 家庭 / 成长", "watched": true, "rating": 9 },
   { "title": "狗十三", "year": 2013, "genre": "剧情 / 家庭 / 成长", "watched": true, "rating": 7 },
   { "title": "月光男孩", "year": 2016, "genre": "剧情 / 家庭 / 成长", "watched": true, "rating": 7 },
-  { "title": "无问西东", "year": 2018, "genre": "剧情 / 家庭 / 成长", "watched": false },
+  { "title": "无问西东", "year": 2018, "genre": "剧情 / 家庭 / 成长", "watched": true },
   { "title": "无人知晓", "year": 2004, "genre": "剧情 / 家庭 / 成长", "watched": false },
   { "title": "我们天上见", "year": 2009, "genre": "剧情 / 家庭 / 成长", "watched": false },
   { "title": "小偷家族", "year": 2018, "genre": "剧情 / 家庭 / 成长", "watched": false },
